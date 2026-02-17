@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hackathon Ideas Explorer</title>
+  <style>
+    :root{
+      --bg:#FFF8F0;
+      --text:#2d3436;
+      --primary:#FF6B6B;
+      --secondary:#4ECDC4;
+      --accent:#FFE66D;
+      --dark:#2d3436;
+      --r:16px;
+      --bw:3px;
+      --shadow:6px 6px 0px var(--dark);
+      --font:'Verdana','Segoe UI',sans-serif;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:var(--font);background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6}
+    a{text-decoration:none;color:inherit}
+
+    .container{max-width:1000px;margin:0 auto;padding:0 20px}
+    .btn{
+      display:inline-block;padding:12px 24px;background:var(--primary);color:#fff;
+      border:var(--bw) solid var(--dark);border-radius:999px;font-weight:900;
+      cursor:pointer;box-shadow:var(--shadow);transition:transform .1s,box-shadow .1s;
+    }
+    .btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--dark)}
+    .btn-outline{background:#fff;color:var(--dark)}
+    .btn-secondary{background:var(--secondary);color:#fff}
+    .hidden{display:none !important}
+
+    /* HERO */
+    #hero{
+      height:100vh;display:flex;align-items:center;justify-content:center;position:relative;
+      perspective:1000px;overflow:hidden;
+      background:radial-gradient(circle at center,#fff 0%,var(--bg) 100%);
+    }
+    .hero-content{
+      z-index:10;text-align:center;background:rgba(255,255,255,.92);
+      padding:40px;border:var(--bw) solid var(--dark);border-radius:var(--r);
+      box-shadow:var(--shadow);max-width:720px
+    }
+    h1{
+      font-size:3.2rem;line-height:1.05;margin-bottom:14px;text-transform:uppercase;
+      letter-spacing:-2px;color:var(--dark);text-shadow:3px 3px 0 var(--secondary);
+    }
+    .hero-sub{font-size:1.15rem;margin-bottom:18px}
+    .shape-container{position:absolute;inset:0;pointer-events:none;transform-style:preserve-3d}
+    .shape{
+      position:absolute;width:80px;height:80px;border:var(--bw) solid var(--dark);
+      border-radius:12px;box-shadow:var(--shadow);animation:float 6s ease-in-out infinite;
+    }
+    .shape:nth-child(1){top:20%;left:10%;background:var(--primary);animation-delay:0s}
+    .shape:nth-child(2){top:70%;left:80%;background:var(--secondary);animation-delay:1s}
+    .shape:nth-child(3){top:15%;left:85%;background:var(--accent);animation-delay:2s;width:60px;height:60px;border-radius:50%}
+    .shape:nth-child(4){top:80%;left:15%;background:#fff;animation-delay:3s;border-radius:50%}
+    @keyframes float{
+      0%,100%{transform:translateY(0) rotate(0) translateZ(0)}
+      50%{transform:translateY(-40px) rotate(10deg) translateZ(50px)}
+    }
+
+    /* ABOUT + PARALLAX */
+    #about{padding:100px 0;position:relative;overflow:hidden}
+    .parallax-bg{position:absolute;inset:0;z-index:-1}
+    .blob{position:absolute;opacity:.6;transition:transform .1s linear}
+    .feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:40px}
+    .feature-card{
+      background:#fff;border:var(--bw) solid var(--dark);border-radius:var(--r);
+      padding:30px;box-shadow:var(--shadow);transition:transform .3s
+    }
+    .feature-card:hover{transform:translateY(-10px)}
+    .feature-icon{font-size:3rem;margin-bottom:16px}
+
+    /* EXPLORE */
+    #explore{
+      padding:80px 0;background:var(--secondary);
+      border-top:var(--bw) solid var(--dark);
+      border-bottom:var(--bw) solid var(--dark);
+      text-align:center;
+    }
+    #explore h2{
+      font-size:2.5rem;color:#fff;text-shadow:3px 3px 0 var(--dark);
+      margin-bottom:14px;
+    }
+    #explore p.sub{
+      color:rgba(255,255,255,.95);max-width:740px;margin:0 auto 26px;
+      font-weight:800;
+    }
+    .scroll-area-container{
+      max-width:720px;margin:0 auto;background:#fff;border:var(--bw) solid var(--dark);
+      border-radius:var(--r);box-shadow:var(--shadow);height:420px;overflow:hidden;position:relative;
+    }
+
+    /* Scroll Fade Effect (pure CSS) */
+    @supports (animation-timeline: scroll()) {
+      @property --ft { syntax: "<length>"; inherits: false; initial-value: 0px; }
+      @property --fb { syntax: "<length>"; inherits: false; initial-value: 40px; }
+
+      .scroll-fade-y{
+        --ft:0px;--fb:40px;height:100%;overflow-y:auto;padding:14px;
+        mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%);
+        mask-size:100% 100%;mask-repeat:no-repeat;
+        animation:fadeTop 1 linear both, fadeBottom 1 linear both;
+        animation-timeline:scroll(self), scroll(self);
+        animation-range:0% 12%, 88% 100%;
+      }
+      @keyframes fadeTop{from{--ft:0px}to{--ft:40px}}
+      @keyframes fadeBottom{from{--fb:40px}to{--fb:0px}}
+    }
+    @supports not (animation-timeline: scroll()){
+      .scroll-fade-y{
+        height:100%;overflow-y:auto;padding:14px;
+        mask-image:linear-gradient(to bottom,transparent,black 10%,black 90%,transparent);
+      }
+    }
+
+    /* Topic card (cartoon-ish) */
+    .topic-item{
+      display:flex;align-items:center;gap:12px;padding:14px 16px;margin:10px 0;
+      background:rgba(255,248,240,.88);
+      border:2px solid var(--dark);border-radius:14px;cursor:pointer;
+      transition:transform .18s ease, background .18s ease;
+      box-shadow:4px 4px 0 rgba(0,0,0,.08);
+    }
+    .topic-item:hover{background:var(--accent);transform:translateY(-2px) scale(1.01)}
+    .topic-badge{
+      width:44px;height:44px;border-radius:14px;border:2px solid var(--dark);
+      display:grid;place-items:center;font-weight:900;background:rgba(255,255,255,.92);
+      box-shadow:3px 3px 0 rgba(0,0,0,.08);
+    }
+    .topic-meta{flex:1;text-align:left}
+    .topic-title{font-weight:900;color:var(--dark)}
+    .topic-subtitle{font-size:.85rem;color:rgba(45,52,54,.7);margin-top:2px}
+    .topic-count{
+      background:var(--dark);color:#fff;padding:6px 12px;border-radius:999px;
+      font-size:.85rem;font-weight:900;border:2px solid var(--dark);
+      box-shadow:3px 3px 0 rgba(0,0,0,.08);
+    }
+
+    /* TOPIC PAGE */
+    #topic-page{min-height:100vh;padding:40px 20px;background:var(--bg)}
+    .detail-header{
+      display:flex;justify-content:space-between;align-items:center;gap:12px;
+      margin-bottom:22px;padding-bottom:18px;border-bottom:2px solid #ccc;
+    }
+    .controls{
+      display:flex;gap:10px;max-width:900px;margin:0 auto 18px auto;
+    }
+    #search-box{
+      flex:1;padding:10px 15px;border:2px solid var(--dark);
+      border-radius:10px;font-family:inherit;font-weight:700;background:#fff;
+    }
+    .subfilters{
+      display:flex;flex-wrap:wrap;gap:10px;max-width:900px;margin:0 auto 18px auto;
+      align-items:center;
+    }
+    .subfilters select{
+      padding:10px 12px;border:2px solid var(--dark);border-radius:10px;
+      font-family:inherit;font-weight:800;background:#fff;min-width:140px;
+    }
+    .subfilters .pill{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:10px 12px;border:2px solid var(--dark);border-radius:999px;
+      background:#fff;font-weight:900;box-shadow:4px 4px 0 rgba(0,0,0,.08);
+    }
+    .subfilters .pill span{opacity:.75;font-weight:900}
+    
+    .sort-btn{
+      padding:10px 16px;border:2px solid var(--dark);border-radius:999px;
+      background:#fff;font-family:inherit;font-weight:900;cursor:pointer;
+      box-shadow:4px 4px 0 rgba(0,0,0,.08);transition:all .2s;
+    }
+    .sort-btn:hover{transform:translateY(-2px)}
+    .sort-btn.active{background:var(--primary);color:#fff}
+
+    .idea-list{display:flex;flex-direction:column;gap:15px;max-width:900px;margin:0 auto}
+
+    /* BOUNCY ACCORDION */
+    .accordion-item{
+      background:#fff;border:3px solid var(--dark);border-radius:12px;
+      box-shadow:4px 4px 0 rgba(0,0,0,.1);
+      overflow:hidden;transition:transform .2s;
+    }
+    .accordion-header{
+      width:100%;padding:18px;background:#fff;border:none;outline:none;cursor:pointer;
+      display:flex;justify-content:space-between;align-items:center;gap:10px;
+      font-size:1.05rem;font-weight:900;color:var(--dark);text-align:left;
+      transition:background .25s ease;
+    }
+    .accordion-header:hover{background:#f0f0f0}
+    .icon{
+      font-size:1.2rem;transition:transform .6s cubic-bezier(.68,-.55,.265,1.55);
+      flex:0 0 auto;
+    }
+    .accordion-content{
+      display:grid;grid-template-rows:0fr;
+      transition:grid-template-rows .6s cubic-bezier(.68,-.55,.265,1.55);
+      background:#fafafa;
+    }
+    .accordion-body{
+      overflow:hidden;opacity:0;transition:opacity .4s ease;padding:0 18px;
+    }
+    .accordion-item.active{box-shadow:6px 6px 0 var(--primary)}
+    .accordion-item.active .accordion-header{color:var(--primary);border-bottom:2px solid #eee}
+    .accordion-item.active .accordion-content{grid-template-rows:1fr}
+    .accordion-item.active .accordion-body{opacity:1;padding:18px}
+    .accordion-item.active .icon{transform:rotate(180deg)}
+
+    .tag{
+      display:inline-block;font-size:.75rem;background:#eee;padding:2px 8px;border-radius:6px;
+      margin-right:6px;margin-top:6px;color:#555;border:1px solid #ddd;font-weight:800;
+    }
+
+    @media (max-width:520px){
+      h1{font-size:2.5rem}
+      .hero-content{padding:28px}
+      .topic-subtitle{display:none}
+      .subfilters{flex-direction:column;align-items:stretch}
+      .subfilters select{width:100%}
+    }
+  </style>
+</head>
+<body>
+  <div id="landing-page">
+    <section id="hero">
+      <div class="shape-container">
+        <div class="shape"></div><div class="shape"></div><div class="shape"></div><div class="shape"></div>
+      </div>
+      <div class="hero-content">
+        <h1>Hackathon<br/>Ideas Explorer</h1>
+        <p class="hero-sub">Explore topics and brainstorm ideas. Powered by live API data.</p>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:10px;align-items:center;">
+          <button class="btn" onclick="document.getElementById('explore').scrollIntoView({behavior:'smooth'})">⚡ Explore Topics</button>
+          <button class="btn btn-outline" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">⬇ How it works</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="parallax-bg">
+        <svg class="blob" id="blob1" style="top:10%;left:-5%;width:300px" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#FFDEE9" d="M44.7,-76.4C58.9,-69.2,71.8,-59.1,79.6,-46.9C87.4,-34.7,90.1,-20.4,85.8,-7.1C81.5,6.2,70.2,18.5,59.6,29.1C49,39.7,39.1,48.6,28.3,55.2C17.5,61.8,5.8,66.1,-5.4,65.4C-16.6,64.7,-27.3,59,-37.2,52.2C-47.1,45.4,-56.2,37.5,-63.4,27.7C-70.6,17.9,-75.9,6.2,-74.3,-4.8C-72.7,-15.8,-64.2,-26.1,-54.6,-34.5C-45,-42.9,-34.3,-49.4,-23.3,-58.5C-12.3,-67.6,-1,-79.3,12.3,-81.4C25.6,-83.5,51.2,-76,44.7,-76.4Z" transform="translate(100 100)" />
+        </svg>
+        <svg class="blob" id="blob2" style="top:50%;right:-5%;width:400px" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#D5F3FE" d="M41.3,-72.2C54.4,-63.9,66.6,-54.8,76.2,-43.6C85.8,-32.4,92.8,-19.1,90.3,-6.9C87.8,5.3,75.8,16.4,65.3,26.4C54.8,36.4,45.8,45.3,35.4,52.4C25,59.5,13.2,64.8,0.9,63.3C-11.4,61.7,-22.8,53.4,-33.5,46.1C-44.2,38.8,-54.2,32.5,-62.4,23.3C-70.6,14.1,-77,2,-74.6,-8.7C-72.2,-19.4,-61,-28.7,-50.2,-37.7C-39.4,-46.7,-29,-55.4,-17.7,-64.9C-6.4,-74.4,5.8,-84.7,18.1,-84.9C30.4,-85.1,42.8,-75.2,41.3,-72.2Z" transform="translate(100 100)" />
+        </svg>
+      </div>
+
+      <div class="container">
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-icon">🧠</div>
+            <h3>Browse by Topic</h3>
+            <p>Explore curated topics from GitHub, Devpost, and our idea database. Click any topic to dive in.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🪀</div>
+            <h3>Bouncy Accordion Ideas</h3>
+            <p>Ideas open with a bouncy, springy accordion animation so brainstorming feels fun.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🎨</div>
+            <h3>Smart Filtering</h3>
+            <p>Filter by language, creation date, and sort by popularity or recency within each topic.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="explore">
+      <div class="container">
+        <h2>Browse by Topic</h2>
+        <p class="sub">Scroll (fade effect). Click a topic. Then filter and sort ideas.</p>
+        <div id="topic-loading">Loading topics from API...</div>
+
+        <div id="topic-container" class="scroll-area-container hidden">
+          <div class="scroll-fade-y" id="topic-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer style="margin-top:50px;padding:20px;text-align:center;color:#777;">
+      <p>Made with pure HTML/CSS/JS • Connected to FastAPI</p>
+    </footer>
+  </div>
+
+  <div id="topic-page" class="hidden">
+    <div class="container">
+      <div class="detail-header">
+        <div>
+          <h1 id="detail-title" style="font-size:2rem;">Topic</h1>
+          <span id="detail-count" style="color:#666;font-weight:800;">0 ideas</span>
+        </div>
+        <button class="btn btn-outline" onclick="window.location.hash=''">⬅ Back</button>
+      </div>
+
+      <div class="controls">
+        <input id="search-box" type="text" placeholder="Search ideas within this topic..." />
+      </div>
+
+      <div class="subfilters" aria-label="Topic filters">
+        <div class="pill">
+          <span>Sort:</span>
+        </div>
+        <button class="sort-btn active" data-sort="default" onclick="setSort('default')">Default</button>
+        <button class="sort-btn" data-sort="top" onclick="setSort('top')">🔥 Top Rated (Forks)</button>
+        <button class="sort-btn" data-sort="latest" onclick="setSort('latest')">🕐 Latest (Updated)</button>
+        
+        <div style="width:20px"></div>
+        
+        <div class="pill">
+          <span>Filters:</span>
+        </div>
+        <select id="filter-language" aria-label="Filter by language">
+          <option value="">All Languages</option>
+        </select>
+        <select id="filter-created" aria-label="Filter by created date">
+          <option value="">Any Time</option>
+          <option value="7d">Last 7 days</option>
+          <option value="30d">Last 30 days</option>
+          <option value="1y">Last 12 months</option>
+          <option value="older">Older</option>
+        </select>
+      </div>
+
+      <div id="ideas-list" class="idea-list"></div>
+    </div>
+  </div>
+
+  <script>
+    // API Configuration
+    const API_BASE_URL = "http://localhost:8000"; // Change this to your FastAPI URL
+    
+    const state = { 
+      allIdeas: [], 
+      topicsMap: {}, 
+      currentTopic: null, 
+      filteredIdeas: [],
+      currentSort: 'default',
+      availableLanguages: new Set()
+    };
+
+    const topicListEl = document.getElementById('topic-list');
+    const topicContainer = document.getElementById('topic-container');
+    const topicLoading = document.getElementById('topic-loading');
+    const landingPage = document.getElementById('landing-page');
+    const topicPage = document.getElementById('topic-page');
+    const ideasListEl = document.getElementById('ideas-list');
+    const detailTitle = document.getElementById('detail-title');
+    const detailCount = document.getElementById('detail-count');
+    const searchBox = document.getElementById('search-box');
+    const filterLanguage = document.getElementById('filter-language');
+    const filterCreated = document.getElementById('filter-created');
+
+    function emojiFor(t){
+      const k=t.toLowerCase();
+      if(k.includes('artificial intelligence') || k.includes('machine learning')) return '🤖';
+      if(k.includes('natural language')) return '🗣️';
+      if(k.includes('computer vision')) return '👁️';
+      if(k.includes('fin')) return '💳';
+      if(k.includes('health')) return '🩺';
+      if(k.includes('sustain')) return '🌿';
+      if(k.includes('cyber')) return '🛡️';
+      if(k.includes('access')) return '♿';
+      if(k.includes('mobility') || k.includes('transit')) return '🚌';
+      if(k.includes('ed')) return '🎓';
+      if(k.includes('web3') || k.includes('blockchain')) return '⛓️';
+      if(k.includes('iot')) return '📡';
+      if(k.includes('game')) return '🎮';
+      return '✨';
+    }
+
+    function safeDate(value){
+      const v = (value || "").trim();
+      if(!v) return null;
+      const d = new Date(v);
+      if(String(d) === "Invalid Date") return null;
+      return d;
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return 'Unknown';
+      const d = safeDate(dateStr);
+      if (!d) return 'Unknown';
+      return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function setSort(sortType) {
+      state.currentSort = sortType;
+      document.querySelectorAll('.sort-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.sort === sortType);
+      });
+      applyTopicFilters();
+    }
+
+    function buildLanguageFilter() {
+      const languages = Array.from(state.availableLanguages).filter(Boolean).sort();
+      filterLanguage.innerHTML = '<option value="">All Languages</option>' + 
+        languages.map(l => `<option value="${l}">${l}</option>`).join('');
+    }
+
+    function processTopics(){
+      state.topicsMap = {};
+      state.availableLanguages.clear();
+
+      state.allIdeas.forEach((idea) => {
+        // Collect available languages
+        if (idea.language && idea.language !== 'Not specified') {
+          state.availableLanguages.add(idea.language);
+        }
+
+        // Process topics (API returns array; legacy data may be string)
+        const topicsRaw = Array.isArray(idea.topics) ? idea.topics : (idea.topics || "").trim();
+        let tags = Array.isArray(topicsRaw) ? topicsRaw.filter(Boolean) : (topicsRaw ? String(topicsRaw).split(/[;,]/).map(s => s.trim()).filter(Boolean) : []);
+        
+        // De-dupe preserving order
+        const seen = new Set();
+        tags = tags.filter(t => (seen.has(t.toLowerCase()) ? false : (seen.add(t.toLowerCase()), true)));
+
+        // Fallback
+        if(!tags.length){
+          tags = [idea.language || "Uncategorized"];
+        }
+
+        // Put the same idea into each topic bucket
+        tags.forEach((t) => {
+          const topicKey = t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+          if(!state.topicsMap[topicKey]) state.topicsMap[topicKey] = [];
+          state.topicsMap[topicKey].push(idea);
+        });
+      });
+
+      // Sort ideas within each topic
+      Object.keys(state.topicsMap).forEach(k => {
+        state.topicsMap[k].sort((a,b) => (a.title||"").localeCompare(b.title||""));
+      });
+    }
+
+    function renderTopics(){
+      topicLoading.classList.add('hidden');
+      topicContainer.classList.remove('hidden');
+      topicListEl.innerHTML='';
+      const sorted = Object.keys(state.topicsMap).sort((a,b)=>a.localeCompare(b));
+      sorted.forEach((t,idx)=>{
+        const count=state.topicsMap[t].length;
+        const div=document.createElement('div');
+        div.className='topic-item';
+        div.innerHTML=`
+          <div class="topic-badge">${emojiFor(t)}</div>
+          <div class="topic-meta">
+            <div class="topic-title">${String(idx+1).padStart(2,'0')}. ${t}</div>
+            <div class="topic-subtitle">Click to explore ${count} ideas</div>
+          </div>
+          <div class="topic-count">${count}</div>
+        `;
+        div.onclick=()=>{window.location.hash=`/topic/${encodeURIComponent(t)}`;}
+        topicListEl.appendChild(div);
+      });
+    }
+
+    function sortIdeas(ideas) {
+      const sorted = [...ideas];
+      
+      if (state.currentSort === 'top') {
+        // Sort by forks (descending), then by stars
+        sorted.sort((a, b) => {
+          const forksA = parseInt(a.forks) || 0;
+          const forksB = parseInt(b.forks) || 0;
+          if (forksB !== forksA) return forksB - forksA;
+          const starsA = parseInt(a.stars) || 0;
+          const starsB = parseInt(b.stars) || 0;
+          return starsB - starsA;
+        });
+      } else if (state.currentSort === 'latest') {
+        // Sort by updated_at date (newest first)
+        sorted.sort((a, b) => {
+          const dateA = safeDate(a.updated_at);
+          const dateB = safeDate(b.updated_at);
+          if (!dateA && !dateB) return 0;
+          if (!dateA) return 1;
+          if (!dateB) return -1;
+          return dateB - dateA;
+        });
+      }
+      // 'default' keeps original order
+      
+      return sorted;
+    }
+
+    function applyTopicFilters(){
+      if(!state.currentTopic) return;
+
+      const term = (searchBox.value || "").toLowerCase().trim();
+      const langV = (filterLanguage.value || "").trim();
+      const createdV = (filterCreated.value || "").trim();
+
+      const original = state.topicsMap[state.currentTopic] || [];
+      const now = new Date();
+
+      const passesCreated = (idea) => {
+        const d = safeDate(idea.created_at);
+        if(!createdV) return true;
+        if(createdV === "older"){
+          if(!d) return true;
+          const days = (now - d) / (1000*60*60*24);
+          return days > 365;
+        }
+        if(!d) return false;
+        const days = (now - d) / (1000*60*60*24);
+        if(createdV === "7d") return days <= 7;
+        if(createdV === "30d") return days <= 30;
+        if(createdV === "1y") return days <= 365;
+        return true;
+      };
+
+      let filtered = original.filter(idea=>{
+        const topicsStr = Array.isArray(idea.topics) ? idea.topics.join(' ') : (idea.topics || '');
+        const matchTerm =
+          !term ||
+          (idea.title && idea.title.toLowerCase().includes(term)) ||
+          (idea.description && idea.description.toLowerCase().includes(term)) ||
+          (topicsStr && topicsStr.toLowerCase().includes(term));
+
+        const matchLang = !langV || (idea.language || "").trim() === langV;
+        const matchCreated = passesCreated(idea);
+
+        return matchTerm && matchLang && matchCreated;
+      });
+
+      // Apply sorting
+      filtered = sortIdeas(filtered);
+
+      state.filteredIdeas = filtered;
+      detailCount.textContent = `${state.filteredIdeas.length} ideas`;
+      renderIdeaList(state.filteredIdeas);
+    }
+
+    function renderIdeaList(ideas){
+      ideasListEl.innerHTML='';
+      if(!ideas.length){
+        ideasListEl.innerHTML='<div style="text-align:center;padding:40px;font-weight:900;font-size:1.2rem;">No ideas found matching your filters.</div>';
+        return;
+      }
+      
+      ideas.forEach((idea)=>{
+        const item=document.createElement('div');
+        item.className='accordion-item';
+
+        // Tags from topics (API returns array; legacy may be string)
+        let tagsHtml='';
+        if(idea.topics){
+          const tags = (Array.isArray(idea.topics) ? idea.topics : String(idea.topics).split(/[;,]/).map(s => s.trim()))
+            .filter(Boolean)
+            .slice(0, 5); // Show max 5 tags
+          if(tags.length){
+            tagsHtml=`<div style="margin-top:10px;">${tags.map(tag=>`<span class="tag">${tag}</span>`).join('')}</div>`;
+          }
+        }
+
+        // Source link
+        const href=(idea.url||'').trim();
+        const src=(idea.source||'').trim();
+        let linkHtml='';
+        if(href && !href.startsWith('#')){
+          linkHtml=`<p style="margin-top:10px;font-size:.9rem;"><strong>Source:</strong> <a href="${href}" target="_blank" style="color:var(--primary);font-weight:900;">${src || 'View Project'} →</a></p>`;
+        } else if(src){
+          linkHtml=`<p style="margin-top:10px;font-size:.9rem;"><strong>Source:</strong> ${src}</p>`;
+        }
+
+        // Meta info
+        let metaHtml = '';
+        const metaItems = [];
+        if(idea.language && idea.language !== 'Not specified') metaItems.push(`💻 ${idea.language}`);
+        if(idea.stars) metaItems.push(`⭐ ${idea.stars}`);
+        if(idea.forks) metaItems.push(`🔀 ${idea.forks}`);
+        if(idea.updated_at) metaItems.push(`🕐 ${formatDate(idea.updated_at)}`);
+        
+        if(metaItems.length){
+          metaHtml=`<div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;font-weight:800;color:#555;">${metaItems.map(m=>`<span class="tag">${m}</span>`).join('')}</div>`;
+        }
+
+        // Full content sections
+        let detailsHtml = '';
+        if(idea.full_content) {
+          detailsHtml += `<div style="margin-top:15px;padding:15px;background:#f5f5f5;border-radius:8px;border:2px solid #ddd;">
+            <h4 style="margin-bottom:10px;color:var(--primary);">📋 Full Description</h4>
+            <div style="white-space:pre-wrap;font-size:0.95rem;line-height:1.6;">${idea.full_content.substring(0, 2000)}${idea.full_content.length > 2000 ? '...' : ''}</div>
+          </div>`;
+        }
+        
+        if(idea.features && idea.features.length) {
+          detailsHtml += `<div style="margin-top:15px;">
+            <h4 style="margin-bottom:8px;color:var(--secondary);">✨ Key Features</h4>
+            <ul style="margin-left:20px;">${idea.features.map(f=>`<li style="margin-bottom:5px;">${f}</li>`).join('')}</ul>
+          </div>`;
+        }
+
+        if(idea.tech_stack && idea.tech_stack.length) {
+          detailsHtml += `<div style="margin-top:15px;">
+            <h4 style="margin-bottom:8px;color:var(--accent);color:#333;">🛠️ Tech Stack</h4>
+            <div>${idea.tech_stack.map(t=>`<span class="tag" style="background:var(--secondary);color:#fff;border-color:var(--dark);">${t}</span>`).join('')}</div>
+          </div>`;
+        }
+
+        item.innerHTML=`
+          <button class="accordion-header" aria-expanded="false">
+            <span>${idea.title || 'Untitled Idea'}</span>
+            <span class="icon" aria-hidden="true">▼</span>
+          </button>
+          <div class="accordion-content" role="region">
+            <div class="accordion-body">
+              <p style="font-size:1.05rem;line-height:1.6;">${idea.description || 'No description provided.'}</p>
+              ${idea.sector ? `<p style="margin-top:10px"><strong>Sector:</strong> <span class="tag" style="background:var(--accent);">${idea.sector}</span></p>` : ''}
+              ${idea.difficulty ? `<p style="margin-top:6px"><strong>Difficulty:</strong> ${idea.difficulty}</p>` : ''}
+              ${linkHtml}
+              ${metaHtml}
+              ${tagsHtml}
+              ${detailsHtml}
+            </div>
+          </div>
+        `;
+
+        const header=item.querySelector('.accordion-header');
+        header.addEventListener('click', ()=>{
+          document.querySelectorAll('.accordion-item.active').forEach(open=>{
+            if(open!==item) open.classList.remove('active');
+          });
+          item.classList.toggle('active');
+        });
+
+        ideasListEl.appendChild(item);
+      });
+    }
+
+    function handleRoute(){
+      const hash=window.location.hash||'';
+      if(hash.startsWith('#/topic/')){
+        const topicName=decodeURIComponent(hash.split('#/topic/')[1]||'');
+        if(state.topicsMap[topicName]){
+          state.currentTopic=topicName;
+
+          landingPage.classList.add('hidden');
+          topicPage.classList.remove('hidden');
+
+          detailTitle.textContent=topicName;
+          searchBox.value='';
+          
+          // Reset filters
+          filterLanguage.value='';
+          filterCreated.value='';
+          setSort('default');
+          
+          buildLanguageFilter();
+          applyTopicFilters();
+
+          window.scrollTo(0,0);
+          return;
+        }
+      }
+      landingPage.classList.remove('hidden');
+      topicPage.classList.add('hidden');
+      state.currentTopic=null;
+    }
+
+    // Event listeners
+    searchBox.addEventListener('input', ()=>applyTopicFilters());
+    filterLanguage.addEventListener('change', ()=>applyTopicFilters());
+    filterCreated.addEventListener('change', ()=>applyTopicFilters());
+
+    // Parallax blobs
+    const blob1=document.getElementById('blob1');
+    const blob2=document.getElementById('blob2');
+    window.addEventListener('scroll',()=>{
+      const y=window.scrollY;
+      if(blob1 && blob2){
+        blob1.style.transform=`translateY(${y*0.2}px)`;
+        blob2.style.transform=`translateY(${y*0.15}px)`;
+      }
+    });
+
+    async function init(){
+      try{
+        // Fetch from FastAPI
+        const response = await fetch(`${API_BASE_URL}/projects?per_page=1000`);
+        if(!response.ok) throw new Error(`API Error: ${response.status}`);
+        const data = await response.json();
+        
+        state.allIdeas = data.projects || [];
+        
+        if(state.allIdeas.length === 0) {
+          topicLoading.textContent = "No projects found in API. Make sure the scraper has run.";
+          return;
+        }
+
+        processTopics();
+        renderTopics();
+        handleRoute();
+      }catch(err){
+        console.error(err);
+        topicLoading.innerHTML = `
+          <div style="color:var(--primary);padding:20px;">
+            <strong>Failed to load from API</strong><br>
+            Make sure FastAPI is running at ${API_BASE_URL}<br>
+            <small>${err.message}</small>
+          </div>
+        `;
+      }
+    }
+    
+    window.addEventListener('hashchange', handleRoute);
+    window.addEventListener('load', init);
+  </script>
+</body>
+</html>
